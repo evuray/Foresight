@@ -124,9 +124,8 @@ with st.sidebar:
                                    format_func=lambda fid: folders_by_id[fid]["name"], key="case_folders",
                                    on_change=browse_case_folder, help="Choose folders for Cases and Timeline. Empty shows all folders.")
     st.divider()
-    st.caption(f"AI model: `{ai.model()}`")
-    st.caption("API key: ✅ found" if ai.has_key() else "API key: ❌ missing (copy .env.example to .env and paste the key)")
-    st.caption("Final score = 50 % algorithm + 50 % AI probability. Without an AI check, the final score is the algorithm's.")
+    st.caption(f"Live AI enabled · {ai.model()}" if ai.has_key() else "Local mode · Saved demo answers available")
+    st.caption("Scores rank cases for review. With an AI check, the rule score and AI estimate carry equal weight.")
     explain("What these settings do", f"""
 **Filter** (default 35). Enable **Include low-confidence cases** to show and bulk-check cases below the threshold.
 
@@ -142,10 +141,9 @@ double-check those cases too. Table-only cases can be checked on their cards.
 """)
 skip_known = not folder_filter
 
-st.title("🔭 Foresight")
-st.markdown(f"**Find tomorrow's tenders in today's documents.** Put public documents in folders. Plain rules read who buys, "
-            f"what, when and the reference. {N_CHECKS} algorithm checks find early signals, and signals about the same future "
-            "purchase become **one case**, also across documents. The AI only double-checks the strongest cases, once each.")
+st.title("Foresight")
+st.caption("AI-assisted prototype developed during the PromptHack 05 hackathon for the Viran challenge.")
+st.markdown("Review potential purchases across public documents. Open a case to see the buyer, estimated timing and supporting passages.")
 explain("New here? How to use this page in 5 steps", """
 1. **1 · Files**: open **Demo files** and load what you want (or upload your own files into a folder). The work info the
    rules found in each file (buyer, title, reference, dates, value, building) is shown there. No AI is used for it.
@@ -938,7 +936,7 @@ are sent; each call gets one short passage; answers are cached; the same file is
         k[1].metric("Saved answers reused", int(calls.cached.sum()))
         k[2].metric("Tokens in / out", f"{int(calls.tokens_in.sum()):,} / {int(calls.tokens_out.sum()):,}")
         k[3].metric("Errors", int(calls.error.notna().sum()))
-        st.caption(f"{f['signals']} signals → {f['cases']} cases; {f['ai_checked']} cases have an AI check. The rest cost nothing.")
+        st.caption(f"{f['signals']} signals → {f['cases']} cases; {f['ai_checked']} cases have an AI check.")
         by = calls.groupby("task").agg(calls=("id", "count"), fresh=("cached", lambda x: int((x == 0).sum())),
                                        tokens_in=("tokens_in", "sum"), tokens_out=("tokens_out", "sum")).reset_index()
         st.dataframe(by, hide_index=True, width="stretch")
@@ -1018,8 +1016,7 @@ stated date > past lead times. **Completed** shows job results and compares know
 - **Work info:** buyer, title, reference, dates, value, building, found by rules.
 - **CPV:** the EU's product codes. **Lead time:** days from the signal to the real tender.
 """)
-    explain("Where your data is stored, and how to start fresh", """
-Everything stays on this computer, in `data/`: `foresight.db` (folders, documents, signals, AI checks, outcomes, AI call
-log), `ai_cache/` (saved AI answers), `files/` (scanned PDFs waiting to be read). Delete `data/foresight.db` to start
-fresh; keep `ai_cache/` to reuse AI answers for free. Only AI checks and scanned pages are sent out (through OpenRouter).
+    explain("Data and optional AI features", """
+The local database, saved responses and uploaded scans are stored in `data/`.
+Live AI features send selected passages, examples or page images to OpenRouter and may incur charges.
 """)
