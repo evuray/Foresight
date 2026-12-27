@@ -1,13 +1,4 @@
-"""The evidence the scores rest on (fixed for now), and the data collection for the PLANNED learning model.
-
-Today: every check's track record and timing window come from the Precursor backtest on 12,850 real procedures
-(priors.json). They do not change while the tool runs.
-
-Collected now, used later: each outcome a person records (tender published on date Y / no tender) is stored together
-with the prediction made at the time (algorithm score, AI probability, final score, timing window). That table is
-the training data for the planned learning loop (see docs/ROADMAP.md): methods proven or retired by their record,
-company-added methods on trial, learned algorithm/AI weights, and tighter windows.
-"""
+"""Combine historical follow-up rates with completed cases and estimate timing windows."""
 from __future__ import annotations
 import json
 from pathlib import Path
