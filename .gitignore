@@ -1,9 +1,10 @@
 .env
+.env.*
+!.env.example
 .venv/
 __pycache__/
 *.pyc
 data/*
-!data/ai_cache/
 .DS_Store
 __MACOSX/
 .idea/
